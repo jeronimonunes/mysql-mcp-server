@@ -44,6 +44,8 @@ async function startServer(): Promise<void> {
     waitForConnections: true,
     connectionLimit: 10,
     enableCleartextPlugin: true,
+    // Without TLS, caching_sha2_password (the MySQL 8 default) needs this whenever the server has not cached the login.
+    allowPublicKeyRetrieval: true,
   });
 
   if (readonly) {
