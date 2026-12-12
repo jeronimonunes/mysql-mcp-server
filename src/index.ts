@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import mysql from "mysql2/promise";
 import { z } from "zod";
 import process from "node:process";
+import { assertReadOnlyStatement } from "./read-only-guard";
 import { openSshTunnel, type SshTunnel } from "./ssh-tunnel";
 
 const environment = process.env.ENVIRONMENT ?? "development";
@@ -76,6 +77,10 @@ async function startServer(): Promise<void> {
         },
       },
       async ({ sql, params = [] }) => {
+        if (readonly) {
+          assertReadOnlyStatement(sql);
+        }
+
         const [rows] = await pool.execute(sql, params);
 
         if (Array.isArray(rows)) {

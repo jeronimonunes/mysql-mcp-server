@@ -19,7 +19,7 @@ MCP server for MySQL.
 | `MYSQL_USER` | `root` | User |
 | `MYSQL_PASSWORD` | *(empty)* | Password |
 | `MYSQL_DATABASE` | *(required)* | Default database |
-| `MYSQL_READONLY` | `true` | Starts in read-only mode; set `false` to allow writes |
+| `MYSQL_READONLY` | `true` | Starts in read-only mode (accepts only `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN` and `WITH`); set `false` to allow writes |
 
 ### SSH tunnel (optional)
 
