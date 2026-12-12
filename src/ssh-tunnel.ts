@@ -62,10 +62,15 @@ export async function openSshTunnel(options: SshTunnelOptions): Promise<SshTunne
   let readyClient: Promise<Client> | undefined;
 
   function getReadyClient(): Promise<Client> {
-    readyClient ??= new Promise<Client>((resolve, reject) => {
+    if (readyClient) {
+      return readyClient;
+    }
+    const pendingClient = new Promise<Client>((resolve, reject) => {
       const client = new Client();
       const forgetClient = () => {
-        readyClient = undefined;
+        if (readyClient === pendingClient) {
+          readyClient = undefined;
+        }
       };
       client
         .once("ready", () => resolve(client))
@@ -77,7 +82,8 @@ export async function openSshTunnel(options: SshTunnelOptions): Promise<SshTunne
         .once("close", forgetClient)
         .connect(connectConfig);
     });
-    return readyClient;
+    readyClient = pendingClient;
+    return pendingClient;
   }
 
   function forwardThroughSsh(localSocket: net.Socket): void {

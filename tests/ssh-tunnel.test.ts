@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import net from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { utils } from "ssh2";
+import { Client, utils } from "ssh2";
 import { openSshTunnel, type SshTunnel, type SshTunnelOptions } from "../src/ssh-tunnel";
 import { SSH_PASSWORD, SSH_USER, type SshTestServer, startSshTestServer } from "./support/ssh-test-server";
 import { waitUntil } from "./support/wait-until";
@@ -178,6 +178,22 @@ describe("lifecycle", () => {
         () => false
       )
     );
+    expect(sshServer.acceptedLogins()).toBe(2);
+  });
+
+  test("keeps the new SSH session when the failed one closes late", async () => {
+    sshServer = await startSshTestServer();
+    const connect = jest.spyOn(Client.prototype, "connect");
+    const tunnel = await openTunnel(passwordOptions());
+    const failedClient = connect.mock.contexts[0] as Client;
+
+    failedClient.emit("error", new Error("Keepalive timeout"));
+    await expect(sendAndReceiveEcho(tunnel, "before close")).resolves.toBe("before close");
+    const failedClientClosed = new Promise<void>((resolve) => failedClient.once("close", () => resolve()));
+    failedClient.end();
+    await failedClientClosed;
+
+    await expect(sendAndReceiveEcho(tunnel, "after close")).resolves.toBe("after close");
     expect(sshServer.acceptedLogins()).toBe(2);
   });
 
