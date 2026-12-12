@@ -10,7 +10,10 @@
     "build": "tsc",
     "dev": "tsx src/index.ts",
     "start": "node dist/index.js",
-    "prepare": "npm run build"
+    "prepare": "npm run build",
+    "test": "jest",
+    "test:unit": "jest --testPathIgnorePatterns integration",
+    "typecheck": "tsc -p tests"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -19,8 +22,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
+    "@testcontainers/mysql": "^12.2.2",
     "@types/node": "^22.20.8",
     "@types/ssh2": "^1.15.6",
+    "jest": "^30.5.2",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },

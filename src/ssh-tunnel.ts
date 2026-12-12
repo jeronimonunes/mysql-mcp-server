@@ -18,6 +18,7 @@ export interface SshTunnelOptions {
 export interface SshTunnel {
   localHost: string;
   localPort: number;
+
   close(): Promise<void>;
 }
 
