@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import mysql from "mysql2/promise";
 import { z } from "zod";
 import process from "node:process";
+import { openSshTunnel, type SshTunnel } from "./ssh-tunnel";
 
 const environment = process.env.ENVIRONMENT ?? "development";
 const host = process.env.MYSQL_HOST ?? "localhost";
@@ -13,6 +14,10 @@ const user = process.env.MYSQL_USER ?? "root";
 const password = process.env.MYSQL_PASSWORD ?? "";
 const database = process.env.MYSQL_DATABASE;
 const readonly = (process.env.MYSQL_READONLY ?? "true") !== "false";
+
+const sshHost = process.env.SSH_HOST;
+const sshPort = Number(process.env.SSH_PORT ?? 22);
+const sshUser = process.env.SSH_USER;
 
 const queryParams = z
   .array(z.union([z.string(), z.number(), z.boolean(), z.null()]))
@@ -27,9 +32,11 @@ async function startServer(): Promise<void> {
     throw new Error("MYSQL_PORT must be an integer between 1 and 65535.");
   }
 
+  const sshTunnel = sshHost ? await openSshTunnelFromEnv(sshHost) : undefined;
+
   const pool = mysql.createPool({
-    host,
-    port,
+    host: sshTunnel?.localHost ?? host,
+    port: sshTunnel?.localPort ?? port,
     user,
     password,
     database,
@@ -113,7 +120,8 @@ async function startServer(): Promise<void> {
                 host,
                 port,
                 user,
-                database
+                database,
+                sshTunnel: sshHost ? `${sshUser}@${sshHost}:${sshPort}` : null,
               },
               null,
               2
@@ -126,8 +134,30 @@ async function startServer(): Promise<void> {
     await server.connect(new StdioServerTransport());
   } catch (error) {
     await pool.end();
+    await sshTunnel?.close();
     throw error;
   }
+}
+
+async function openSshTunnelFromEnv(sshHost: string): Promise<SshTunnel> {
+  if (!sshUser) {
+    throw new Error("SSH_USER environment variable is required when SSH_HOST is set.");
+  }
+  if (!Number.isInteger(sshPort) || sshPort < 1 || sshPort > 65535) {
+    throw new Error("SSH_PORT must be an integer between 1 and 65535.");
+  }
+
+  return openSshTunnel({
+    sshHost,
+    sshPort,
+    sshUser,
+    privateKeyPath: process.env.SSH_PRIVATE_KEY_PATH,
+    passphrase: process.env.SSH_PASSPHRASE,
+    password: process.env.SSH_PASSWORD,
+    expectedHostFingerprint: process.env.SSH_HOST_FINGERPRINT,
+    targetHost: host,
+    targetPort: port,
+  });
 }
 
 startServer().catch((error: unknown) => {

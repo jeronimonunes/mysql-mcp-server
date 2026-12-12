@@ -21,6 +21,37 @@ MCP server for MySQL.
 | `MYSQL_DATABASE` | *(required)* | Default database |
 | `MYSQL_READONLY` | `true` | Starts in read-only mode; set `false` to allow writes |
 
+### SSH tunnel (optional)
+
+When `SSH_HOST` is set, the server opens its own SSH tunnel and connects to MySQL through it. In that case, `MYSQL_HOST`/`MYSQL_PORT` are the address of MySQL **as seen from the SSH server** (e.g. `127.0.0.1` if MySQL runs on the bastion itself). The tunnel is reopened automatically if the SSH connection drops.
+
+| Variable | Default | Description |
+|---|---|---|
+| `SSH_HOST` | *(empty)* | SSH server host; enables the tunnel |
+| `SSH_PORT` | `22` | SSH port |
+| `SSH_USER` | *(required with tunnel)* | SSH user |
+| `SSH_PRIVATE_KEY_PATH` | *(empty)* | Path to the private key (OpenSSH or PEM) |
+| `SSH_PASSPHRASE` | *(empty)* | Passphrase of the private key |
+| `SSH_PASSWORD` | *(empty)* | SSH password, as an alternative to the key |
+| `SSH_HOST_FINGERPRINT` | *(empty)* | Expected host fingerprint (`SHA256:...`); without it, any host key is accepted |
+
+To get the fingerprint: `ssh-keyscan -t ed25519 bastion.example.com | ssh-keygen -lf -`.
+
+```json
+"env": {
+  "MYSQL_HOST": "db-internal.example.com",
+  "MYSQL_USER": "app",
+  "MYSQL_PASSWORD": "<your-password>",
+  "MYSQL_DATABASE": "<your-database>",
+  "SSH_HOST": "bastion.example.com",
+  "SSH_USER": "deploy",
+  "SSH_PRIVATE_KEY_PATH": "C:/Users/you/.ssh/id_ed25519",
+  "SSH_HOST_FINGERPRINT": "SHA256:..."
+}
+```
+
+To keep passwords out of the client's config file, launch the server through mcp-vault, which reads them from the OS keyring.
+
 ## Global installation
 
 ```bash
