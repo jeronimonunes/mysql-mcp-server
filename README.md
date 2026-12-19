@@ -71,8 +71,8 @@ To get the fingerprint: `ssh-keyscan -t ed25519 bastion.example.com | ssh-keygen
 }
 ```
 
-To keep passwords out of the client's config file, launch the server through mcp-vault, which reads them from the OS
-keyring.
+To keep passwords out of the client's config file, launch the server through
+[mcp-vault](https://github.com/jeronimonunes/mcp-vault), which reads them from the OS keyring.
 
 ## Global installation
 
