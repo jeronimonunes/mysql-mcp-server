@@ -82,7 +82,7 @@ npm install -g @jeronimonunes/mysql-mcp-server
 
 This puts the `mysql-mcp-server` command on your `PATH`.
 
-To install from a local clone instead, run `npm install -g .` in the repository folder; it builds `dist/` first.
+To run it from a clone without installing, see [With git clone instead of install](#with-git-clone-instead-of-install).
 
 ## VS Code (GitHub Copilot)
 
@@ -122,6 +122,88 @@ In `claude_desktop_config.json`:
         "MYSQL_DATABASE": "<your-database>"
       }
     }
+  }
+}
+```
+
+## With git clone instead of install
+
+Instead of `npm install -g`, you can run the server straight from a clone of this repository.
+The benefit: it keeps working across Node reinstalls and upgrades. With a version manager (nvm, fnm, volta), each Node version has its own global packages, so a global install disappears when you switch versions; a clone stays in its folder and works with whichever `node` is current.
+
+### Install
+
+```bash
+git clone https://github.com/jeronimonunes/mysql-mcp-server.git
+cd mysql-mcp-server
+npm install
+```
+
+`npm install` also compiles the TypeScript into `dist/`. To update, run `git pull` and `npm install` again in that folder.
+
+The clients then launch `node` with the absolute path to `dist/index.js`. Escape `\` as `\\` inside JSON strings on Windows.
+
+### VS Code (GitHub Copilot)
+
+Add to your `mcp.json` (User or Workspace):
+
+```json
+{
+  "servers": {
+    "mysql": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/mysql-mcp-server/dist/index.js"],
+      "env": {
+        "MYSQL_HOST": "127.0.0.1",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "root",
+        "MYSQL_PASSWORD": "<your-password>",
+        "MYSQL_DATABASE": "<your-database>"
+      }
+    }
+  }
+}
+```
+
+### Claude Desktop
+
+In `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "mysql": {
+      "command": "node",
+      "args": ["/path/to/mysql-mcp-server/dist/index.js"],
+      "env": {
+        "MYSQL_HOST": "127.0.0.1",
+        "MYSQL_USER": "root",
+        "MYSQL_PASSWORD": "<your-password>",
+        "MYSQL_DATABASE": "<your-database>"
+      }
+    }
+  }
+}
+```
+
+### With mcp-vault
+
+To keep `MYSQL_PASSWORD` out of the config file, clone [mcp-vault](https://github.com/jeronimonunes/mcp-vault) too, store the password with `node set-secret.js mysql/MYSQL_PASSWORD` in its folder, and wrap the server:
+
+```json
+"mysql": {
+  "command": "node",
+  "args": [
+    "/path/to/mcp-vault/index.js",
+    "MYSQL_PASSWORD=mysql/MYSQL_PASSWORD",
+    "--",
+    "node", "/path/to/mysql-mcp-server/dist/index.js"
+  ],
+  "env": {
+    "MYSQL_HOST": "127.0.0.1",
+    "MYSQL_USER": "root",
+    "MYSQL_DATABASE": "<your-database>"
   }
 }
 ```
