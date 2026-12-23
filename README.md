@@ -77,11 +77,12 @@ To keep passwords out of the client's config file, launch the server through
 ## Global installation
 
 ```bash
-cd mysql-mcp-server
-npm install
-npm run build
-npm install -g .
+npm install -g @jeronimonunes/mysql-mcp-server
 ```
+
+This puts the `mysql-mcp-server` command on your `PATH`.
+
+To install from a local clone instead, run `npm install -g .` in the repository folder; it builds `dist/` first.
 
 ## VS Code (GitHub Copilot)
 

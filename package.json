@@ -1,11 +1,14 @@
 {
-  "name": "mysql-mcp-server",
+  "name": "@jeronimonunes/mysql-mcp-server",
   "version": "1.0.0",
   "description": "MCP server for MySQL, with an optional SSH tunnel and read-only mode",
   "main": "dist/index.js",
   "bin": {
     "mysql-mcp-server": "dist/index.js"
   },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc",
     "dev": "tsx src/index.ts",
@@ -35,5 +38,19 @@
   "engines": {
     "node": ">=20"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mysql",
+    "ssh-tunnel"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jeronimonunes/mysql-mcp-server.git"
+  },
+  "homepage": "https://github.com/jeronimonunes/mysql-mcp-server#readme",
+  "publishConfig": {
+    "access": "public"
+  }
 }
